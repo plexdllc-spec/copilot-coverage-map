@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>The Average Hid It | James Finder</title>
+<meta name="description" content="Why one group stalled in a growing Copilot rollout, and what fit means. A case study by James Finder.">
+<style>
+:root{
+  --ink:#14161F; --paper:#F7F6F2; --blue:#2238C9; --orange:#F2622E; --gray:#C9CCD3;
+  --idle:#E6E7EA; --blue-tint:#D3D9F6; --orange-tint:#FCE1D6; --muted:#4A4E5C;
+  --rail:56px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:18px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding-bottom:var(--rail)}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{max-width:40rem;margin:0 auto;padding:0 20px}
+.tag{display:inline-block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+
+/* Beat 1 */
+.hero{min-height:88svh;display:flex;flex-direction:column;justify-content:center;padding:48px 0}
+.hero h1{font-size:32px;line-height:1.15;margin:0 0 20px;letter-spacing:-.01em}
+.hero p{margin:0;color:var(--muted)}
+.hero .cue{margin-top:32px;font-size:15px;color:var(--muted)}
+
+/* Scrolly */
+.scrolly{position:relative}
+.sticky{position:sticky;top:0;height:55svh;margin:0;z-index:1;background:var(--paper);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:1px solid var(--gray)}
+.sticky svg{width:100%;height:100%;max-width:560px;display:block}
+.caption{position:absolute;left:12px;bottom:8px;font-size:13px;color:var(--muted);background:var(--paper);
+  padding:2px 6px;opacity:0;transition:opacity .3s}
+.steps{position:relative;z-index:2;padding:12svh 16px 30svh}
+.step{max-width:34rem;margin:0 auto 70svh;background:#fff;border:1px solid var(--gray);border-radius:8px;padding:20px;
+  box-shadow:0 2px 10px rgba(20,22,31,.06)}
+.step p{margin:0}
+.step .time{font-weight:700}
+.step.is-active{border-color:var(--ink)}
+.toggle{display:block;width:100%;min-height:48px;margin-top:16px;font:inherit;font-weight:700;
+  border:2px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer}
+.toggle[aria-pressed="true"]{background:var(--blue);color:#fff}
+
+/* SVG states */
+.zone rect{fill:var(--idle);stroke:var(--gray);stroke-width:1.5;transition:fill .4s,stroke .4s}
+.zone text{font-size:13px;fill:var(--ink);font-weight:600}
+.zone .sub{font-size:10.5px;font-weight:400;fill:var(--muted)}
+.leg{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .4s}
+.stop{opacity:0;transition:opacity .3s}
+.stop text{font-size:11px;font-weight:700;fill:var(--ink)}
+#coverage,#coverage-wide,#hatch,#hatch-label,#legend,#talk,#wdt{opacity:0;transition:opacity .4s}
+#world{transition:opacity .4s}
+
+.usage #legend{opacity:1}
+.usage #zone-trailer rect,.usage #zone-owner rect{fill:var(--blue-tint);stroke:var(--blue)}
+.talk #talk{opacity:1}
+.talk #zone-schedule rect,.talk #zone-cost rect{stroke:var(--orange);stroke-width:3}
+.leg1 #leg1,.leg2 #leg2,.leg3 #leg3,.leg4 #leg4,.leg5 #leg5{stroke-dashoffset:0}
+.leg1 #stop1,.leg2 #stop2,.leg3 #stop3,.leg4 #stop4,.leg5 #stop5{opacity:1}
+.at-field #zone-field rect,.at-schedule #zone-schedule rect,.at-cost #zone-cost rect,
+.at-owner #zone-owner rect,.at-trailer #zone-trailer rect{fill:var(--orange-tint);stroke:var(--ink);stroke-width:2.5}
+.cover #coverage{opacity:1}
+.dim #world{opacity:.25}
+.dim #wdt{opacity:1}
+.connected #coverage-wide,.connected #hatch,.connected #hatch-label{opacity:1}
+
+/* Beat 8 and 9 */
+.flow{padding:72px 0}
+.flow h2{font-size:26px;line-height:1.2;margin:0 0 16px}
+.paths{display:grid;gap:12px;margin-top:24px;padding:0;list-style:none}
+.paths li{background:#fff;border:1px solid var(--gray);border-left:6px solid var(--blue);border-radius:8px;padding:16px 18px}
+.paths strong{display:block;font-size:20px;margin-bottom:4px}
+.cols{display:grid;gap:12px;margin:24px 0}
+.col{border-radius:8px;padding:16px 18px;border:1px solid var(--gray);background:#fff}
+.col.work{border-top:6px solid var(--orange)}
+.col.tool{border-top:6px solid var(--blue)}
+.col h3{margin:0 0 8px;font-size:17px}
+.col ul{margin:0;padding-left:20px}
+.reasons{padding-left:22px}
+.reasons li{margin-bottom:8px}
+.sequence{font-size:22px;font-weight:700;margin:28px 0}
+.cta{display:grid;gap:12px;margin-top:28px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:8px;font-weight:700;text-decoration:none;padding:0 20px}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.secondary{border:2px solid var(--blue);color:var(--blue);background:#fff}
+footer{padding:32px 0 48px;font-size:14px;color:var(--muted);border-top:1px solid var(--gray)}
+
+/* Step rail */
+.rail{position:fixed;left:0;right:0;bottom:0;height:var(--rail);z-index:10;background:rgba(247,246,242,.96);
+  border-top:1px solid var(--gray);display:flex;justify-content:center;overflow-x:auto;padding:5px 4px}
+.rail button{flex:0 0 44px;width:44px;height:44px;border:0;background:none;font:inherit;font-size:15px;color:var(--muted);
+  border-radius:22px;cursor:pointer}
+.rail button[aria-current="step"]{background:var(--ink);color:#fff;font-weight:700}
+
+@media (min-width:900px){
+  .hero h1{font-size:48px}
+  .scrolly{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;max-width:1200px;margin:0 auto}
+  .sticky{grid-column:2;grid-row:1;height:100svh;border:0}
+  .steps{grid-column:1;grid-row:1;padding:40svh 0 40svh 24px}
+  .step{margin-bottom:80svh}
+  .paths{grid-template-columns:1fr 1fr}
+  .cols{grid-template-columns:1fr 1fr}
+  .cta{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .leg{stroke-dashoffset:0}
+  .stop{opacity:1}
+}
+</style>
+</head>
+<body>
+
+<header class="hero wrap" id="b1" data-beat="1">
+  <span class="tag">Case study</span>
+  <h1>Copilot covered the meeting. The work was somewhere else.</h1>
+  <p>A large enterprise rolled out Microsoft 365 Copilot. Usage grew. Then one group stalled, and I led the response alongside the client's team. This is what I found, and what I would do first next time.</p>
+  <p class="cue">Scroll to start.</p>
+</header>
+
+<main>
+<section class="scrolly" aria-label="The coverage map">
+  <figure class="sticky" id="fig">
+    <svg class="map leg1 leg2 leg3 leg4 leg5 cover" id="map" viewBox="0 0 400 400" role="img"
+      aria-label="Top-down map of a jobsite: site trailer, field, laydown yard, schedule board, cost desk, and owner's office. Each step's text describes what the map shows.">
+      <defs>
+        <pattern id="hatchPat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="8" height="8" fill="#fff"/>
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#F2622E" stroke-width="3.5"/>
+        </pattern>
+      </defs>
+      <g id="world">
+        <rect x="14" y="14" width="372" height="372" rx="10" fill="none" stroke="#C9CCD3" stroke-dasharray="4 4"/>
+        <g class="zone" id="zone-trailer"><rect x="30" y="30" width="120" height="80" rx="6"/>
+          <text x="40" y="52">Site trailer</text><text class="sub" x="40" y="68">Email, Teams, files</text>
+          <rect x="98" y="80" width="34" height="20" rx="2" style="fill:#fff;stroke:#14161F;stroke-width:1.5"/></g>
+        <g class="zone" id="zone-field"><rect x="190" y="30" width="180" height="120" rx="6"/>
+          <text x="200" y="52">Field</text><text class="sub" x="200" y="68">Daily logs, photos</text></g>
+        <g class="zone" id="zone-yard"><rect x="30" y="140" width="130" height="120" rx="6"/>
+          <text x="40" y="162">Laydown yard</text><text class="sub" x="40" y="178">Materials, deliveries</text></g>
+        <g class="zone" id="zone-schedule"><rect x="190" y="180" width="100" height="80" rx="6"/>
+          <text x="198" y="202">Schedule</text><text class="sub" x="198" y="218">Critical path</text></g>
+        <g class="zone" id="zone-cost"><rect x="300" y="180" width="70" height="80" rx="6"/>
+          <text x="306" y="202">Cost</text><text class="sub" x="306" y="218">Change orders</text></g>
+        <g class="zone" id="zone-owner"><rect x="30" y="290" width="140" height="80" rx="6"/>
+          <text x="40" y="312">Owner's office</text><text class="sub" x="40" y="328">Weekly meeting</text></g>
+
+        <path class="leg" id="leg1" pathLength="1" d="M115 90 Q200 120 280 110"/>
+        <path class="leg" id="leg2" pathLength="1" d="M280 110 Q250 170 240 240"/>
+        <path class="leg" id="leg3" pathLength="1" d="M240 240 Q290 275 335 240"/>
+        <path class="leg" id="leg4" pathLength="1" d="M335 240 Q260 350 100 350"/>
+        <path class="leg" id="leg5" pathLength="1" d="M100 350 Q10 230 115 90"/>
+        <g class="stop" id="stop1"><circle cx="280" cy="110" r="5" fill="#14161F"/><text x="290" y="114">7:00</text></g>
+        <g class="stop" id="stop2"><circle cx="240" cy="240" r="5" fill="#14161F"/><text x="198" y="252">9:00</text></g>
+        <g class="stop" id="stop3"><circle cx="335" cy="240" r="5" fill="#14161F"/><text x="318" y="276">11:00</text></g>
+        <g class="stop" id="stop4"><circle cx="100" cy="350" r="5" fill="#14161F"/><text x="108" y="370">2:00</text></g>
+        <g class="stop" id="stop5"><circle cx="115" cy="90" r="5" fill="#14161F"/><text x="40" y="96">4:00</text></g>
+
+        <g id="coverage"><circle cx="115" cy="90" r="42" fill="rgba(34,56,201,.18)" stroke="#2238C9" stroke-width="2"/>
+          <text x="115" y="129" text-anchor="middle" font-size="11" font-weight="700" fill="#2238C9">Copilot, as it ships</text></g>
+        <g id="coverage-wide"><path d="M180 22 H378 V268 H180 Z" fill="rgba(34,56,201,.12)" stroke="#2238C9" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="236" y="284" font-size="11" font-weight="700" fill="#2238C9">With connectors</text></g>
+        <g id="hatch"><rect x="190" y="226" width="100" height="34" fill="url(#hatchPat)"/>
+          <rect x="300" y="226" width="70" height="34" fill="url(#hatchPat)"/></g>
+        <g id="hatch-label"><rect x="186" y="294" width="188" height="44" rx="4" fill="#14161F"/>
+          <text x="196" y="312" font-size="12" font-weight="700" fill="#fff">Can read.</text>
+          <text x="196" y="328" font-size="12" font-weight="700" fill="#fff">Should not calculate.</text></g>
+        <g id="talk"><path d="M150 40 h70 a8 8 0 0 1 8 8 v22 a8 8 0 0 1 -8 8 h-50 l-14 12 v-12 h-6 a8 8 0 0 1 -8 -8 v-22 a8 8 0 0 1 8 -8z" fill="#14161F"/>
+          <text x="156" y="63" font-size="20" font-weight="700" fill="#fff">"..."</text></g>
+        <g id="legend"><rect x="196" y="300" width="14" height="14" fill="#D3D9F6" stroke="#2238C9"/>
+          <text x="216" y="312" font-size="12">Usage grew</text>
+          <rect x="196" y="324" width="14" height="14" fill="#E6E7EA" stroke="#C9CCD3"/>
+          <text x="216" y="336" font-size="12">Stalled</text></g>
+      </g>
+      <g id="wdt" font-weight="700">
+        <rect x="120" y="70" width="160" height="56" rx="8" fill="#F2622E"/><text x="200" y="106" text-anchor="middle" font-size="22" fill="#14161F">1 Work</text>
+        <rect x="120" y="150" width="160" height="56" rx="8" fill="#fff" stroke="#14161F" stroke-width="2"/><text x="200" y="186" text-anchor="middle" font-size="22" fill="#14161F">2 Data</text>
+        <rect x="120" y="230" width="160" height="56" rx="8" fill="#2238C9"/><text x="200" y="266" text-anchor="middle" font-size="22" fill="#fff">3 Tool</text>
+        <text x="200" y="320" text-anchor="middle" font-size="13" fill="#14161F">Most programs start at 3.</text>
+      </g>
+    </svg>
+    <figcaption class="caption" id="caption">Composite program manager. Illustrative day.</figcaption>
+  </figure>
+
+  <div class="steps">
+    <section class="step" id="b2" data-beat="2" data-state="usage" tabindex="-1">
+      <p>Overall usage grew. One group stalled. The average hid it. Facilities, physical security, and construction program management went quiet. The easy read was motivation. That read was wrong.</p>
+    </section>
+    <section class="step" id="b3" data-beat="3" data-state="talk" tabindex="-1">
+      <span class="tag">Paraphrased</span>
+      <p>A construction leader with 30 years in the field, and real interest in AI, told me project managers don't want meeting summaries. They want to project the critical path and calculate what a delay costs.</p>
+    </section>
+    <section class="step" id="b4" data-beat="4" data-state="leg1 at-field" tabindex="-1">
+      <span class="tag">Composite program manager. Illustrative day.</span>
+      <p><span class="time">7:00. Field.</span> Daily logs come in through Procore. Which activities slipped yesterday?</p>
+    </section>
+    <section class="step" data-beat="4" data-state="leg1 leg2 at-schedule" tabindex="-1">
+      <p><span class="time">9:00. Schedule board.</span> Rerun the lookahead in Procore. Did the slip eat the float on the critical path?</p>
+    </section>
+    <section class="step" data-beat="4" data-state="leg1 leg2 leg3 at-cost" tabindex="-1">
+      <p><span class="time">11:00. Cost desk.</span> Price the delay: crews on standby, extended general conditions, change order exposure.</p>
+    </section>
+    <section class="step" data-beat="4" data-state="leg1 leg2 leg3 leg4 at-owner" tabindex="-1">
+      <p><span class="time">2:00. Owner's office.</span> Defend the schedule and the dollars, line by line.</p>
+    </section>
+    <section class="step" data-beat="4" data-state="leg1 leg2 leg3 leg4 leg5 at-trailer" tabindex="-1">
+      <p><span class="time">4:00. Trailer.</span> Chase the RFIs and submittals holding up the next activity. Then send the recap.</p>
+    </section>
+    <section class="step" id="b5" data-beat="5" data-state="leg1 leg2 leg3 leg4 leg5 cover" tabindex="-1">
+      <p>Now add Copilot as it ships. It sees email, Teams, and files in Microsoft 365. It covers the 4:00 recap. It misses the field, the schedule, and the cost. That is most of the day.</p>
+    </section>
+    <section class="step" id="b6" data-beat="6" data-state="dim" tabindex="-1">
+      <p>Most programs run it backward: pick the tool, train everyone, count logins. Start with the work, then the data, then the tool. Low participation is a fit signal first, not a motivation problem.</p>
+    </section>
+    <section class="step" id="b7" data-beat="7" data-state="leg1 leg2 leg3 leg4 leg5 cover" tabindex="-1">
+      <div aria-live="polite">
+        <p id="t-off">Connectors can extend Copilot into systems like Procore. Connect the data and watch what changes.</p>
+        <p id="t-on" hidden>Now it can read the schedule. Reading is not calculating. Critical path and delay cost belong to the scheduling engine. Fit means each task gets the right technology, not the newest model.</p>
+      </div>
+      <button class="toggle" id="toggle" type="button" aria-pressed="false">Connect the data</button>
+    </section>
+  </div>
+</section>
+
+<section class="flow wrap" id="b8" data-beat="8" aria-labelledby="h8">
+  <h2 id="h8">What I did</h2>
+  <p>I brought business unit leaders in directly, through use case interviews and rapid prototyping. That put leaders in the room and the real work on the table. Four paths came out of it.</p>
+  <ol class="paths">
+    <li><strong>Connect</strong>Bring data from systems like Procore into Copilot through APIs and connectors, where reading the data is enough.</li>
+    <li><strong>Pair</strong>Match each business owner with the technology that fits the task, even when that is not Copilot.</li>
+    <li><strong>Mature</strong>Raise the organization's AI maturity in step with its wider AI portfolio strategy.</li>
+    <li><strong>Build</strong>Take in business use cases and prototype custom builds where nothing off the shelf fits.</li>
+  </ol>
+</section>
+
+<section class="flow wrap" id="b9" data-beat="9" aria-labelledby="h9">
+  <h2 id="h9">Why programs stall</h2>
+  <div class="cols">
+    <div class="col work"><h3>Where the work lives</h3><ul><li>Procore schedule and critical path</li><li>Field logs, RFIs, submittals</li><li>Cost and change orders</li></ul></div>
+    <div class="col tool"><h3>Where the tool looks</h3><ul><li>Email</li><li>Teams meetings</li><li>Microsoft 365 files</li></ul></div>
+  </div>
+  <ol class="reasons">
+    <li>The tool does not fit the work.</li>
+    <li>Adoption runs through email, with little executive involvement.</li>
+    <li>Pilots sit in silos instead of one central steering committee.</li>
+  </ol>
+  <p class="sequence">Start with the work, then the data, then the tool.</p>
+  <p>I turn AI spend into adoption that fits the work. If your rollout has gone quiet in one corner, let's talk.</p>
+  <div class="cta">
+    <a class="btn primary" href="https://www.linkedin.com/in/jamesfinder" rel="noopener">Connect on LinkedIn</a>
+    <a class="btn secondary" href="mailto:plexdllc@gmail.com?subject=Your%20coverage%20map%20case%20study">Email James</a>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">Story and judgment by James Finder. Built with Claude. The program manager and their day are a composite.</footer>
+
+<nav class="rail" aria-label="Jump to section" id="rail"></nav>
+
+<script>
+(function(){
+  var svg=document.getElementById('map'), steps=[].slice.call(document.querySelectorAll('.step')),
+      beats=[].slice.call(document.querySelectorAll('[data-beat]')), rail=document.getElementById('rail'),
+      cap=document.getElementById('caption'), toggle=document.getElementById('toggle'), connected=false, obs, beatObs, lastW;
+
+  function setState(s){
+    svg.setAttribute('class','map '+s+(connected&&/cover/.test(s)?' connected':''));
+    cap.style.opacity=/leg1/.test(s)&&!/dim/.test(s)?1:0;
+  }
+  setState('');
+
+  // Step rail: one button per beat
+  var firstOf={};
+  beats.forEach(function(el){var b=el.getAttribute('data-beat'); if(!firstOf[b]) firstOf[b]=el;});
+  Object.keys(firstOf).forEach(function(b){
+    var btn=document.createElement('button'); btn.type='button'; btn.textContent=b;
+    btn.setAttribute('aria-label','Go to part '+b+' of 9'); btn.dataset.beat=b;
+    btn.addEventListener('click',function(){var t=firstOf[b]; t.scrollIntoView({block:'center'}); if(t.focus) t.focus({preventScroll:true});});
+    rail.appendChild(btn);
+  });
+  function markBeat(b){[].forEach.call(rail.children,function(x){
+    if(x.dataset.beat===b){x.setAttribute('aria-current','step'); x.scrollIntoView({block:'nearest',inline:'nearest'});}
+    else x.removeAttribute('aria-current');});}
+
+  function build(){
+    var h=window.innerHeight, wide=window.innerWidth>=900, line=Math.round(h*(wide?0.5:0.72));
+    var margin='-'+line+'px 0px -'+(h-line-1)+'px 0px';
+    if(obs) obs.disconnect(); if(beatObs) beatObs.disconnect();
+    obs=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(!e.isIntersecting) return;
+      steps.forEach(function(s){s.classList.toggle('is-active',s===e.target);});
+      setState(e.target.getAttribute('data-state'));
+    });},{rootMargin:margin});
+    steps.forEach(function(s){obs.observe(s);});
+    beatObs=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting) markBeat(e.target.getAttribute('data-beat'));});},{rootMargin:margin});
+    beats.forEach(function(b){beatObs.observe(b);});
+    lastW=window.innerWidth;
+  }
+  build();
+  // Rebuild only on width change, so mobile toolbar resizing does not shift triggers
+  window.addEventListener('resize',function(){if(window.innerWidth!==lastW) build();});
+
+  toggle.addEventListener('click',function(){
+    connected=!connected;
+    toggle.setAttribute('aria-pressed',String(connected));
+    toggle.textContent=connected?'Disconnect':'Connect the data';
+    document.getElementById('t-off').hidden=connected;
+    document.getElementById('t-on').hidden=!connected;
+    setState(document.getElementById('b7').getAttribute('data-state'));
+  });
+})();
+</script>
+</body>
+</html>
