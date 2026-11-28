@@ -105,6 +105,19 @@ a{color:var(--cov)}
 .btn.secondary{border:2px solid var(--cov);color:var(--cov)}
 footer{padding:32px 20px 48px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
 
+
+/* Predict, then reveal */
+.steps{pointer-events:none}
+.step{pointer-events:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip-btn{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--zone-line);background:transparent;
+  color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+.chip-btn[aria-pressed="true"]{border-color:var(--gap);background:var(--gap-tint);font-weight:700}
+.result{margin-top:12px!important;font-weight:700;color:var(--gap)}
+#coverage,#coverage-wide,#legend,#talk,#wdt,.leg,.stop,.frame{pointer-events:none}
+.guess .zone{cursor:pointer}
+.zone.picked rect.base{stroke:var(--gap);stroke-width:3;stroke-dasharray:6 4}
+
 /* Progress line */
 .progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:10;background:transparent;pointer-events:none}
 .progress span{display:block;height:100%;width:100%;background:var(--gap);transform-origin:0 50%;transform:scaleX(0)}
@@ -213,8 +226,21 @@ footer{padding:32px 20px 48px;font-size:14px;color:var(--muted);border-top:1px s
     <section class="step" data-beat="4" data-state="leg1 leg2 leg3 leg4 leg5 at-trailer" tabindex="-1">
       <p><span class="time">4:00. Trailer.</span> Chase the RFIs and submittals holding up the next activity. Then send the recap.</p>
     </section>
+    <section class="step" id="guess" data-beat="5" data-state="leg1 leg2 leg3 leg4 leg5 guess" tabindex="-1">
+      <span class="tag">Your turn</span>
+      <p>Tap the parts of this day you think Copilot reaches as it ships. Then keep scrolling.</p>
+      <div class="chips" role="group" aria-label="Your guess">
+        <button type="button" class="chip-btn" data-zone="trailer" aria-pressed="false">Site trailer</button>
+        <button type="button" class="chip-btn" data-zone="field" aria-pressed="false">Field</button>
+        <button type="button" class="chip-btn" data-zone="yard" aria-pressed="false">Laydown yard</button>
+        <button type="button" class="chip-btn" data-zone="schedule" aria-pressed="false">Schedule</button>
+        <button type="button" class="chip-btn" data-zone="cost" aria-pressed="false">Cost</button>
+        <button type="button" class="chip-btn" data-zone="owner" aria-pressed="false">Owner's office</button>
+      </div>
+    </section>
     <section class="step" id="b5" data-beat="5" data-state="leg1 leg2 leg3 leg4 leg5 cover" tabindex="-1">
       <p>Now add Copilot as it ships. It sees email, Teams, and files in Microsoft 365. It covers the 4:00 recap. It misses the field, the schedule, and the cost. That is most of the day.</p>
+      <p class="result" id="result" aria-live="polite" hidden></p>
     </section>
     <section class="step" id="b6" data-beat="6" data-state="dim" tabindex="-1">
       <p>Most programs run it backward: pick the tool, train everyone, count logins. Start with the work, then the data, then the tool. Low participation is a fit signal first, not a motivation problem.</p>
@@ -298,6 +324,27 @@ footer{padding:32px 20px 48px;font-size:14px;color:var(--muted);border-top:1px s
   build();
   // Rebuild only on width change, so mobile toolbar resizing does not shift triggers
   window.addEventListener('resize',function(){if(window.innerWidth!==lastW) build();});
+
+
+  // Predict, then reveal
+  var picked={}, names={trailer:'Site trailer',field:'Field',yard:'Laydown yard',schedule:'Schedule',cost:'Cost',owner:"Owner's office"};
+  function setPick(z,on){
+    picked[z]=on;
+    var g=document.getElementById('zone-'+z); if(g) g.classList.toggle('picked',on);
+    var c=document.querySelector('.chip-btn[data-zone="'+z+'"]'); if(c) c.setAttribute('aria-pressed',String(on));
+    var keys=Object.keys(picked).filter(function(k){return picked[k];}), r=document.getElementById('result');
+    if(!keys.length){r.hidden=true;return;}
+    r.hidden=false;
+    r.textContent=(keys.length===1&&keys[0]==='trailer')?'Your guess matched: just the trailer.'
+      :'You picked '+keys.length+(keys.length===1?' area':' areas')+'. Copilot reaches one: the trailer.';
+  }
+  [].forEach.call(document.querySelectorAll('.chip-btn'),function(b){
+    b.addEventListener('click',function(){var z=b.dataset.zone; setPick(z,!picked[z]);});
+  });
+  Object.keys(names).forEach(function(z){
+    var g=document.getElementById('zone-'+z); if(!g) return;
+    g.addEventListener('click',function(){ if(/guess/.test(svg.getAttribute('class'))) setPick(z,!picked[z]); });
+  });
 
   toggle.addEventListener('click',function(){
     connected=!connected;
