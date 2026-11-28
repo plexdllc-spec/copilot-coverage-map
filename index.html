@@ -69,13 +69,12 @@ a{color:var(--cov)}
 .stop text{font-size:12px;font-weight:700;fill:var(--ink)}
 .cov-shape{fill:var(--cov-fill);stroke:var(--cov);stroke-width:2}
 .cov-text{font-size:12px;font-weight:700;fill:var(--cov)}
-.hatch-bg{fill:var(--surface)} .hatch-line{stroke:var(--gap);stroke-width:3.5}
 .chip{fill:var(--ink)} .chip-text{fill:var(--bg);font-size:13px;font-weight:700}
 .sw-on{fill:var(--cov-tint);stroke:var(--cov)} .sw-off{fill:var(--zone);stroke:var(--zone-line)}
 .legend-text{font-size:13px;fill:var(--ink)}
 .box-work{fill:var(--gap)} .box-data{fill:var(--surface);stroke:var(--ink);stroke-width:2} .box-tool{fill:var(--cov)}
 .t-accent{fill:var(--on-accent)} .t-ink{fill:var(--ink)}
-#coverage,#coverage-wide,#hatch,#hatch-label,#legend,#talk,#wdt{opacity:0;transition:opacity .4s}
+#coverage,#coverage-wide,#legend,#talk,#wdt{opacity:0;transition:opacity .4s}
 #world{transition:opacity .4s}
 
 /* SVG states */
@@ -90,7 +89,7 @@ a{color:var(--cov)}
 .cover #coverage{opacity:1}
 .dim #world{opacity:.2}
 .dim #wdt{opacity:1}
-.connected #coverage-wide,.connected #hatch,.connected #hatch-label{opacity:1}
+.connected #coverage-wide{opacity:1}
 
 /* Beat 8 and 9 */
 .flow{padding:64px 20px}
@@ -152,10 +151,6 @@ footer{padding:32px 20px 48px;font-size:14px;color:var(--muted);border-top:1px s
     <svg class="map leg1 leg2 leg3 leg4 leg5 cover" id="map" viewBox="0 0 400 400" role="img"
       aria-label="Top-down map of a jobsite: site trailer, field, laydown yard, schedule board, cost desk, and owner's office. Each step's text describes what the map shows.">
       <defs>
-        <pattern id="hatchPat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect class="hatch-bg" width="8" height="8"/>
-          <line class="hatch-line" x1="0" y1="0" x2="0" y2="8"/>
-        </pattern>
       </defs>
       <g id="world">
         <rect class="frame" x="14" y="14" width="372" height="372" rx="10"/>
@@ -188,11 +183,6 @@ footer{padding:32px 20px 48px;font-size:14px;color:var(--muted);border-top:1px s
           <text x="115" y="152" text-anchor="middle" class="cov-text">Copilot, as it ships</text></g>
         <g id="coverage-wide"><path class="cov-shape" stroke-dasharray="6 4" d="M180 22 H378 V268 H180 Z"/>
           <text x="362" y="44" text-anchor="end" class="cov-text">With connectors</text></g>
-        <g id="hatch"><rect x="190" y="226" width="100" height="34" fill="url(#hatchPat)"/>
-          <rect x="300" y="226" width="70" height="34" fill="url(#hatchPat)"/></g>
-        <g id="hatch-label"><rect class="chip" x="186" y="300" width="188" height="48" rx="6"/>
-          <text class="chip-text" x="198" y="320">Can read.</text>
-          <text class="chip-text" x="198" y="338">Should not calculate.</text></g>
         <g id="talk"><path d="M150 40 h70 a8 8 0 0 1 8 8 v22 a8 8 0 0 1 -8 8 h-50 l-14 12 v-12 h-6 a8 8 0 0 1 -8 -8 v-22 a8 8 0 0 1 8 -8z" class="chip"/>
           <text class="chip-text" x="160" y="64" style="font-size:20px">"..."</text></g>
         <g id="legend"><rect class="sw-on" x="196" y="300" width="14" height="14"/>
@@ -243,7 +233,7 @@ footer{padding:32px 20px 48px;font-size:14px;color:var(--muted);border-top:1px s
     <section class="step" id="b7" data-beat="7" data-state="leg1 leg2 leg3 leg4 leg5 cover" tabindex="-1">
       <div aria-live="polite">
         <p id="t-off">Connectors can extend Copilot into systems like Procore. Connect the data and watch what changes.</p>
-        <p id="t-on" hidden>Now it can read the schedule. Reading is not calculating. Critical path and delay cost belong to the scheduling engine. Fit means each task gets the right technology, not the newest model.</p>
+        <p id="t-on" hidden>Now Copilot can reach the schedule, the field logs, and the cost. Connecting the data is step one, not the finish line. Fit means each task gets the right technology, not the newest model.</p>
       </div>
       <button class="toggle" id="toggle" type="button" aria-pressed="false">Connect the data</button>
     </section>
@@ -254,7 +244,7 @@ footer{padding:32px 20px 48px;font-size:14px;color:var(--muted);border-top:1px s
   <h2 id="h8">What I did</h2>
   <p>I brought business unit leaders in directly, through use case interviews and rapid prototyping. That put leaders in the room and the real work on the table. Four paths came out of it.</p>
   <ol class="paths">
-    <li><strong>Connect</strong>Bring data from systems like Procore into Copilot through APIs and connectors, where reading the data is enough.</li>
+    <li><strong>Connect</strong>Bring data from systems like Procore into Copilot through APIs and connectors.</li>
     <li><strong>Pair</strong>Match each business owner with the technology that fits the task, even when that is not Copilot.</li>
     <li><strong>Mature</strong>Raise the organization's AI maturity in step with its wider AI portfolio strategy.</li>
     <li><strong>Build</strong>Take in business use cases and prototype custom builds where nothing off the shelf fits.</li>
@@ -281,7 +271,7 @@ footer{padding:32px 20px 48px;font-size:14px;color:var(--muted);border-top:1px s
 </section>
 </main>
 
-<footer class="wrap">Story and judgment by James Finder. Built with Claude. The program manager and their day are a composite.</footer>
+<footer class="wrap">Story and judgment by James Finder. Built with Claude. Details are generalized to protect the client. The program manager and their day are a composite.</footer>
 
 <nav class="rail" aria-label="Jump to section" id="rail"></nav>
 
