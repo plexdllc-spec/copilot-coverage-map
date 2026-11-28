@@ -8,6 +8,9 @@
 <meta name="darkreader-lock">
 <meta name="theme-color" content="#121826">
 <title>The Average Hid It | James Finder</title>
+<script>try{if(new URLSearchParams(location.search).get("for")==="it")document.documentElement.setAttribute("data-aud","it")}catch(e){}</script>
+<meta property="og:title" content="The Average Hid It | James Finder">
+<meta property="og:description" content="Why one group stalled in a growing Copilot rollout, and what fit means.">
 <meta name="description" content="Why one group stalled in a growing Copilot rollout, and what fit means. A case study by James Finder.">
 <style>
 :root{
@@ -118,6 +121,11 @@ footer{padding:32px 20px 48px;font-size:14px;color:var(--muted);border-top:1px s
 .guess .zone{cursor:pointer}
 .zone.picked rect.base{stroke:var(--gap);stroke-width:3;stroke-dasharray:6 4}
 
+/* Audience versions: Operations is the default */
+.aud-it{display:none}
+html[data-aud="it"] .aud-it{display:revert}
+html[data-aud="it"] .aud-ops{display:none}
+
 /* Progress line */
 .progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:10;background:transparent;pointer-events:none}
 .progress span{display:block;height:100%;width:100%;background:var(--gap);transform-origin:0 50%;transform:scaleX(0)}
@@ -142,8 +150,10 @@ footer{padding:32px 20px 48px;font-size:14px;color:var(--muted);border-top:1px s
 
 <header class="hero wrap" id="b1" data-beat="1">
   <span class="tag">Case study</span>
-  <h1>Copilot covered the meeting. <em>The work was somewhere else.</em></h1>
-  <p>A large enterprise rolled out Microsoft 365 Copilot. Usage grew. Then one group stalled, and I led the response alongside the client's team. This is what I found, and what I would do first next time.</p>
+  <h1 class="aud-ops">Copilot covered the meeting. <em>The work was somewhere else.</em></h1>
+  <h1 class="aud-it">Copilot was live. <em>The data the work needed was somewhere else.</em></h1>
+  <p class="aud-ops">A large enterprise rolled out Microsoft 365 Copilot. Usage grew. Then one group stalled, and I led the response alongside the client's team. This is what I found, and what I would do first next time.</p>
+  <p class="aud-it">A large enterprise rolled out Microsoft 365 Copilot. Usage grew. Then one group stalled, and I led the response alongside the client's team. The answer started with where the data lived, not with the tool.</p>
   <p class="cue">Scroll to start.</p>
 </header>
 
@@ -272,13 +282,19 @@ footer{padding:32px 20px 48px;font-size:14px;color:var(--muted);border-top:1px s
     <div class="col work"><h3>Where the work lives</h3><ul><li>Procore schedule and critical path</li><li>Field logs, RFIs, submittals</li><li>Cost and change orders</li></ul></div>
     <div class="col tool"><h3>Where the tool looks</h3><ul><li>Email</li><li>Teams meetings</li><li>Microsoft 365 files</li></ul></div>
   </div>
-  <ol class="reasons">
+  <ol class="reasons aud-ops">
     <li>The tool does not fit the work.</li>
     <li>Adoption runs through email, with little executive involvement.</li>
     <li>Pilots sit in silos instead of one central steering committee.</li>
   </ol>
+  <ol class="reasons aud-it">
+    <li>Pilots sit in silos instead of one central steering committee.</li>
+    <li>The tool does not fit the work, or cannot see the data the work runs on.</li>
+    <li>Adoption runs through email, with little executive involvement.</li>
+  </ol>
   <p class="sequence">Start with the work, then the data, then the tool.</p>
-  <p>I turn AI spend into adoption that fits the work. If your rollout has gone quiet in one corner, let's talk.</p>
+  <p class="aud-ops">I turn AI spend into adoption that fits the work. If your rollout has gone quiet in one corner, let's talk.</p>
+  <p class="aud-it">I turn AI spend into adoption that fits the work. If your Copilot rollout has gone quiet in one business unit, let's talk.</p>
   <div class="cta">
     <a class="btn primary" href="https://www.linkedin.com/in/jamesfinder" rel="noopener">Connect on LinkedIn</a>
     <a class="btn secondary" href="mailto:plexdllc@gmail.com?subject=Your%20coverage%20map%20case%20study">Email James</a>
