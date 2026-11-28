@@ -14,14 +14,14 @@
   color-scheme:dark;
   --bg:#121826; --surface:#1C2536; --ink:#E6EAF0; --muted:#A7B0BF; --line:#2E3A50;
   --zone:#1F2A3D; --zone-line:#3A4964; --cov:#7DB4E8; --cov-fill:rgba(125,180,232,.18); --cov-tint:#24405F;
-  --gap:#E9B266; --gap-tint:#4A3A22; --on-accent:#121826; --rail:56px;
+  --gap:#E9B266; --gap-tint:#4A3A22; --on-accent:#121826;
 }
 .step,.paths li,.col{box-shadow:none}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);
   font:18px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  padding-bottom:calc(var(--rail) + env(safe-area-inset-bottom))}
+  padding-bottom:env(safe-area-inset-bottom)}
 a{color:var(--cov)}
 :focus-visible{outline:3px solid var(--cov);outline-offset:3px}
 .wrap{max-width:40rem;margin:0 auto;padding:0 20px}
@@ -105,13 +105,9 @@ a{color:var(--cov)}
 .btn.secondary{border:2px solid var(--cov);color:var(--cov)}
 footer{padding:32px 20px 48px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
 
-/* Step rail */
-.rail{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);
-  border-top:1px solid var(--line);display:flex;justify-content:center;overflow-x:auto;
-  padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-.rail button{flex:0 0 44px;width:44px;height:44px;border:0;background:none;font:inherit;font-size:15px;color:var(--muted);
-  border-radius:22px;cursor:pointer}
-.rail button[aria-current="step"]{background:var(--cov);color:var(--on-accent);font-weight:700}
+/* Progress line */
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:10;background:transparent;pointer-events:none}
+.progress span{display:block;height:100%;width:100%;background:var(--gap);transform-origin:0 50%;transform:scaleX(0)}
 
 @media (min-width:900px){
   .hero h1{font-size:52px}
@@ -266,13 +262,13 @@ footer{padding:32px 20px 48px;font-size:14px;color:var(--muted);border-top:1px s
 
 <footer class="wrap">Story and judgment by James Finder. Built with Claude. Details are generalized. The program manager and their day are a composite.</footer>
 
-<nav class="rail" aria-label="Jump to section" id="rail"></nav>
+<div class="progress" aria-hidden="true"><span id="bar"></span></div>
 
 <script>
 (function(){
   var svg=document.getElementById('map'), steps=[].slice.call(document.querySelectorAll('.step')),
-      beats=[].slice.call(document.querySelectorAll('[data-beat]')), rail=document.getElementById('rail'),
-      cap=document.getElementById('caption'), toggle=document.getElementById('toggle'), connected=false, obs, beatObs, lastW;
+      bar=document.getElementById('bar'),
+      cap=document.getElementById('caption'), toggle=document.getElementById('toggle'), connected=false, obs, lastW, ticking=false;
 
   function setState(s){
     svg.setAttribute('class','map '+s+(connected&&/cover/.test(s)?' connected':''));
@@ -280,32 +276,23 @@ footer{padding:32px 20px 48px;font-size:14px;color:var(--muted);border-top:1px s
   }
   setState('');
 
-  // Step rail: one button per beat
-  var firstOf={};
-  beats.forEach(function(el){var b=el.getAttribute('data-beat'); if(!firstOf[b]) firstOf[b]=el;});
-  Object.keys(firstOf).forEach(function(b){
-    var btn=document.createElement('button'); btn.type='button'; btn.textContent=b;
-    btn.setAttribute('aria-label','Go to part '+b+' of 9'); btn.dataset.beat=b;
-    btn.addEventListener('click',function(){var t=firstOf[b]; t.scrollIntoView({block:'center'}); if(t.focus) t.focus({preventScroll:true});});
-    rail.appendChild(btn);
-  });
-  function markBeat(b){[].forEach.call(rail.children,function(x){
-    if(x.dataset.beat===b){x.setAttribute('aria-current','step'); x.scrollIntoView({block:'nearest',inline:'nearest'});}
-    else x.removeAttribute('aria-current');});}
+  function progress(){
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    bar.style.transform='scaleX('+(max>0?Math.min(1,window.scrollY/max):0)+')'; ticking=false;
+  }
+  window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(progress);}},{passive:true});
+  progress();
 
   function build(){
     var h=window.innerHeight, wide=window.innerWidth>=900, line=Math.round(h*(wide?0.5:0.78));
     var margin='-'+line+'px 0px -'+(h-line-1)+'px 0px';
-    if(obs) obs.disconnect(); if(beatObs) beatObs.disconnect();
+    if(obs) obs.disconnect();
     obs=new IntersectionObserver(function(es){es.forEach(function(e){
       if(!e.isIntersecting) return;
       steps.forEach(function(s){s.classList.toggle('is-active',s===e.target);});
       setState(e.target.getAttribute('data-state'));
     });},{rootMargin:margin});
     steps.forEach(function(s){obs.observe(s);});
-    beatObs=new IntersectionObserver(function(es){es.forEach(function(e){
-      if(e.isIntersecting) markBeat(e.target.getAttribute('data-beat'));});},{rootMargin:margin});
-    beats.forEach(function(b){beatObs.observe(b);});
     lastW=window.innerWidth;
   }
   build();
